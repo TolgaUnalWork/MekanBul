@@ -101,6 +101,13 @@ main{max-width:1180px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-ins
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--mut);padding:4px 9px;border-radius:8px;border:1px solid var(--line)}
 .tag .ic{width:13px;height:13px}
 .warn{font-size:13px;color:var(--acc);font-weight:600}
+.pill.old{background:transparent;border:1px dashed var(--line);color:var(--mut);font-weight:500}
+.pill.old.vold{border-color:var(--acc);color:var(--acc)}
+.yog{margin:6px 0 10px}
+.yog .bars{display:flex;align-items:flex-end;gap:2px;height:56px}
+.yog .bars i{flex:1;background:light-dark(#c9d3d8,#33424a);border-radius:3px 3px 0 0;min-height:2px}
+.yog .bars i.now{background:var(--acc)}
+.yog .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px}
 .acts{display:flex;gap:8px}
 .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:12px;background:var(--deep);color:#fff;font-weight:700;font-size:14px}
 :root:not([data-theme=light]) .btn{background:light-dark(var(--deep),#24414d)}
@@ -193,7 +200,7 @@ dialog[open]{animation:up .25s ease}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GUN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
-const OZ=['Kahve','Yemek','Tatlı','Alkol','Teras','Açık alan','Bahçe','Canlı müzik','Rezervasyon','Otopark','Vejetaryen/vegan','Doğum günü','Atıştırmalık','Deniz manzarası'];
+const OZ=['Wi-Fi','Köpek dostu','Çocuğa uygun','Tekerlekli sandalye','Kahve','Yemek','Tatlı','Alkol','Teras','Açık alan','Bahçe','Canlı müzik','Rezervasyon','Otopark','Vejetaryen/vegan','Doğum günü','Atıştırmalık','Deniz manzarası'];
 const SIRA=[['puan','Puan'],['yorum','En çok yorum'],['yakin','Yakınlık'],['ad','A–Z'],['yeni','Yeni eklenen']];
 const PUAN=[[0,'Hepsi'],[4,'4,0+'],[4.3,'4,3+'],[4.5,'4,5+'],[4.7,'4,7+']];
 const P={
@@ -222,6 +229,13 @@ const P={
 const ICON={'Restoran':'fork','Kafe / Kahveci':'cup','Tatlıcı':'cone','Pub / Bar / Bira bahçesi':'beer','Brunch mekânı':'egg','Meyhane':'raki','Kokteyl bar':'martini','Fırın-kafe':'bread','Canlı müzik mekânı':'note','Gece kulübü':'star','Doğum günü / Kutlama mekânı':'cake','Şarap evi':'wine','Diğer':'dots',
  'Kahve':'cup','Yemek':'fork','Tatlı':'cone','Alkol':'wine','Teras':'umbrella','Açık alan':'sun','Bahçe':'tree','Canlı müzik':'note','Rezervasyon':'cal','Otopark':'park','Vejetaryen/vegan':'leaf','Doğum günü':'cake','Atıştırmalık':'cookie','Deniz manzarası':'wave'};
 const ic=(k,def)=>{const n=ICON[k]||def;return n?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`:''};
+P.wifi='<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8"/>';
+P.paw='<circle cx="6" cy="10" r="2"/><circle cx="10" cy="5.5" r="2"/><circle cx="14" cy="5.5" r="2"/><circle cx="18" cy="10" r="2"/><path d="M12 12c-3 0-5.5 3.5-5.5 6a2.5 2.5 0 0 0 3 2.4c1-.2 1.7-.4 2.5-.4s1.5.2 2.5.4a2.5 2.5 0 0 0 3-2.4c0-2.5-2.5-6-5.5-6z"/>';
+P.child='<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M8 10l4 2 4-2M10 21l2-7 2 7"/>';
+P.wheel='<circle cx="11" cy="4" r="1.8"/><path d="M11 7v6h5l2 5M11 10h4"/><path d="M8 11.5a5 5 0 1 0 7.5 5.5"/>';
+P.crowd='<path d="M4 20V12M9 20V7M14 20v-9M19 20V4"/>';
+P.clockw='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
+Object.assign(ICON,{'Wi-Fi':'wifi','Köpek dostu':'paw','Çocuğa uygun':'child','Tekerlekli sandalye':'wheel'});
 P.phone='<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>';
 P.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';
 P.nav='<path d="M3 11l18-8-8 18-2-8z"/>';
@@ -276,6 +290,9 @@ function filt(){
     yeni:(a,b)=>b.ilk.localeCompare(a.ilk)||(b.puan||0)-(a.puan||0),yakin:(a,b)=>(a._d??1e9)-(b._d??1e9)}[S.sira];
   return r.sort(k)}
 
+const ageDays=v=>{if(!v.dogrulama)return 0;const d=new Date(v.dogrulama+'T12:00:00');return Math.floor((Date.now()-d)/864e5)};
+function crowdNow(v){if(!v.yog)return null;const n=new Date(),h=n.getHours();if(h<6)return null;const a=v.yog[(n.getDay()+6)%7];if(!a||!a.length)return null;return a[h-6]}
+const crowdTxt=x=>x==null?'':x<25?'Genelde sakin':x<55?'Genelde orta':x<80?'Genelde kalabalık':'Genelde çok kalabalık';
 function card(v){
   const o=openNow(v),d=(new Date().getDay()+6)%7,h=v.saat[d];
   const st=v.durum&&v.durum!=='Faal'?`<span class="pill no">${esc(v.durum)}</span>`
@@ -285,21 +302,25 @@ function card(v){
   const web=/^https?:\/\//i.test(v.web)?`<a class="ib" href="${esc(v.web)}" target="_blank" rel="noopener" aria-label="Web sitesi">${svg('globe')}</a>`:'';
   const tel=v.tel?`<a class="ib" href="tel:${esc(v.tel.replace(/\s/g,''))}" aria-label="Ara: ${esc(v.tel)}">${svg('phone')}</a>`:'';
   const t0=v.tur.find(t=>ICON[t])||'Diğer';
+  const ag=ageDays(v),ay=Math.floor(ag/30);
+  const age=ag>=60?`<span class="pill old${ag>=180?' vold':''}" title="Son doğrulama ${esc(v.dogrulama)}">${svg('clockw')}Bilgi ${ay} aylık</span>`:'';
+  const cr=crowdNow(v),crP=cr!=null&&o===true?`<span class="pill">${svg('crowd')}${crowdTxt(cr)}</span>`:'';
+  const ya=v.yog&&v.yog[d]&&v.yog[d].some(x=>x>0)?v.yog[d]:null,hh=new Date().getHours();
+  const yogH=ya?`<div class="yog"><div style="font-weight:600;color:var(--ink);margin-bottom:6px">Bugün ne zaman kalabalık (Google)</div><div class="bars">${ya.map((x,i)=>`<i class="${i+6===hh?'now':''}" style="height:${Math.max(2,x)}%" title="${String(i+6).padStart(2,'0')}:00 · %${x}"></i>`).join('')}</div><div class="lab"><span>06</span><span>12</span><span>18</span><span>23</span></div></div>`:'';
   return `<article class="c">
   <div class="ch"><span class="ti">${ic(t0,'dots')}</span>
    <div><h2>${esc(v.ad)}</h2><div class="s">${esc(v.tur.join(' · '))}</div></div>
    <button class="fav" data-id="${esc(v.id)}" aria-pressed="${fav.has(v.id)}" aria-label="Favorilere ekle">${svg('heart')}</button></div>
   <div class="r2">${v.puan!=null?`<span class="pill star">${svg('starf')}${num(v.puan)} <small>(${v.yorum})</small></span>`:''}${st}
-   <span class="pill">${svg('pin')}${esc(v.bolge)}${v._d!=null?' · '+num(v._d.toFixed(1))+' km':''}</span>${v.fiyat?`<span class="pill">${esc(v.fiyat)}</span>`:''}</div>
+   <span class="pill">${svg('pin')}${esc(v.bolge)}${v._d!=null?' · '+num(v._d.toFixed(1))+' km':''}</span>${v.fiyat?`<span class="pill">${esc(v.fiyat)}</span>`:''}${crP}${age}</div>
   ${v.oz.length?`<div class="tags">${v.oz.map(x=>`<span class="tag">${ic(x)}${esc(x)}</span>`).join('')}</div>`:''}
   ${S.date&&v.dateNeden&&v.dateNeden.length?`<div class="why"><b>Neden burada:</b> ${esc(v.dateNeden.join(', '))}</div>`:''}
-  ${!v.gorundu?'<div class="warn">Son taramada görülmedi, kapanmış olabilir.</div>':''}
   <div class="acts"><a class="btn" href="${esc(map)}" target="_blank" rel="noopener">${svg('nav')}Haritada aç</a>${tel}${web}</div>
-  <details><summary>Saatler ve adres${svg('down')}</summary><div class="det">
+  <details><summary>Saatler, yoğunluk ve adres${svg('down')}</summary><div class="det">${yogH}
    <div class="hrs">${GUN.map((g,i)=>`<span class="${i===d?'t':''}">${g}</span><span class="${i===d?'t':''}">${esc(v.saat[i]||'—')}</span>`).join('')}</div>
    <p>${esc(v.adres)}</p>${v.tel?`<p>Telefon: ${esc(v.tel)}</p>`:''}
    ${v.alt?`<p>Google kategorileri: ${esc(v.alt)}</p>`:''}${v.otopark?`<p>Otopark: ${esc(v.otopark)}</p>`:''}
-   ${v.rezYok?'<p>Rezervasyon almıyor.</p>':''}${v.not?`<p>Not: ${esc(v.not)}</p>`:''}
+   ${v.rezYok?'<p>Rezervasyon almıyor.</p>':''}${v.not?`<p>Not: ${esc(v.not)}</p>`:''}${v.dogrulama?`<p>Son doğrulama: ${esc(new Date(v.dogrulama+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}))}</p>`:''}
   </div></details></article>`}
 
 function draw(){
@@ -353,7 +374,7 @@ fetch('mekanlar.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.st
   D.forEach(v=>v._s=norm([v.ad,v.adres,v.mahalle,v.alt,v.tur.join(' '),v.bolge].join(' ')));
   const cnt=f=>{const m=new Map();D.forEach(v=>[].concat(f(v)).forEach(x=>m.set(x,(m.get(x)||0)+1)));return[...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
   const turs=cnt(v=>v.tur),bols=cnt(v=>v.bolge);
-  $('quick').insertAdjacentHTML('beforeend',turs.slice(0,8).map(t=>chip('tur',t,t.replace(' / Bira bahçesi',''),ICON[t])).join('')+'<span class="sep"></span>'+bols.map(b=>chip('bolge',b,b,'pin')).join(''));
+  $('quick').insertAdjacentHTML('beforeend',['Wi-Fi','Köpek dostu','Çocuğa uygun','Tekerlekli sandalye'].map(o=>chip('oz',o,o,ICON[o])).join('')+'<span class="sep"></span>'+turs.slice(0,8).map(t=>chip('tur',t,t.replace(' / Bira bahçesi',''),ICON[t])).join('')+'<span class="sep"></span>'+bols.map(b=>chip('bolge',b,b,'pin')).join(''));
   $('siraC').innerHTML=SIRA.map(([v,l])=>chip('sira',v,l)).join('');
   $('puanC').innerHTML=PUAN.map(([v,l])=>chip('puan',String(v),l,v?'starf':'')).join('');
   $('bolgeler').innerHTML=bols.map(b=>chip('bolge',b,b,'pin')).join('');
@@ -364,7 +385,7 @@ fetch('mekanlar.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.st
     if(f.puan)S.puan=f.puan;if(f.sira&&f.sira!=='yakin')S.sira=f.sira}catch(e){}
   const g=j.guncelleme?new Date(j.guncelleme+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
   $('sub').textContent=`${D.length} mekân · ${g} güncel`;
-  $('foot').textContent=`Veri: Google Haritalar, son güncelleme ${g}. Özellikler Google'da işaretliyse gösterilir; görünmemesi "yok" anlamına gelmez.`;
+  $('foot').textContent=`Veri: Google Haritalar, son güncelleme ${g}. Özellikler Google'da işaretliyse gösterilir; görünmemesi "yok" anlamına gelmez. Mekânlar her ay sırayla yeniden doğrulanır; bir mekân yalnızca Google kalıcı kapalı derse listeden çıkar.`;
   const nd=k=>D.filter(v=>v.date===k).length;
   $('nSik').textContent=`${nd('sik')} mekân: kokteyl, şarap, fine dining, manzara`;$('nSalas').textContent=`${nd('salas')} mekân: meyhane, pub, bar, canlı müzik`;
   fromHash();

@@ -14,7 +14,21 @@ OZELLIKLER = [
     ("Rezervasyon", "Rezervasyon"), ("Otopark", "Otopark"),
     ("Vejetaryen ve vegan seçenekler", "Vejetaryen/vegan"),
     ("Doğum günü kutlaması", "Doğum günü"), ("Deniz manzarası", "Deniz manzarası"),
+    ("Wi-Fi", "Wi-Fi"), ("Köpek dostu", "Köpek dostu"), ("Çocuğa uygun", "Çocuğa uygun"),
+    ("Tekerlekli sandalye girişi", "Tekerlekli sandalye"),
 ]
+GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+
+
+def yogunluk(s):
+    """'Pzt:0,5,..|Sal:..' -> [[18 sayı] x 7] (06-23); veri yoksa None"""
+    d = {}
+    for part in (s or "").split("|"):
+        if ":" in part:
+            g, v = part.split(":", 1)
+            try: d[g] = [int(x) for x in v.split(",")]
+            except ValueError: pass
+    return [d.get(g, []) for g in GUN_KISA] if d else None
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
 
@@ -37,7 +51,7 @@ def fiyat(s):
 
 def date_turu(v):
     """v: veri_olustur.py'nin ürettiği mekân sözlüğü. ('sik'|'salas'|None, [nedenler])"""
-    if v["durum"]!="Faal" or not v["gorundu"]: return None,[]
+    if v["durum"]!="Faal": return None,[]
     if (v["puan"] or 0)<4.3 or v["yorum"]<25: return None,[]
     alt=[a.strip() for a in v["alt"].split(",") if a.strip()]
     if any(h.lower() in v["alt"].lower() for h in HARIC): return None,[]
@@ -88,7 +102,7 @@ def main():
             durum = "Kalıcı kapalı"
         else:
             durum = r.get("İşletme durumu", "")
-        son = max(son, r.get("Son kontrol tarihi", ""))
+        son = max(son, r.get("Son doğrulama tarihi") or r.get("Son kontrol tarihi", ""))
         rv = sayi(r.get("Değerlendirme sayısı"))
         out.append({
             "id": r["Google Place ID"],
@@ -112,7 +126,8 @@ def main():
             "lng": sayi(r.get("Boylam")),
             "not": r.get("Notlar", ""),
             "ilk": r.get("İlk görülme tarihi", ""),
-            "gorundu": r.get("Son taramada görüldü", "") != "Hayır",
+            "dogrulama": r.get("Son doğrulama tarihi") or r.get("Son görülme tarihi") or r.get("Son kontrol tarihi", ""),
+            "yog": yogunluk(r.get("Yoğunluk (Google, 06-23)")),
         })
 
     for v in out:
