@@ -17,6 +17,27 @@ OZELLIKLER = [
     ("Wi-Fi", "Wi-Fi"), ("Köpek dostu", "Köpek dostu"), ("Çocuğa uygun", "Çocuğa uygun"),
     ("Tekerlekli sandalye girişi", "Tekerlekli sandalye"),
 ]
+# Marmaray durakları (koordinatlar: Wikidata). Yürüme tahmini: kuş uçuşu x 1,3, dakikada 80 m.
+MARMARAY = [("Ayrılık Çeşmesi", 41.000187, 29.030125), ("Söğütlüçeşme", 40.991002, 29.037654),
+            ("Feneryolu", 40.978836, 29.048639), ("Göztepe", 40.979153, 29.062626), ("Erenköy", 40.971627, 29.076369),
+            ("Suadiye", 40.960479, 29.084557), ("Bostancı", 40.954155, 29.094115), ("Küçükyalı", 40.946236, 29.106897),
+            ("İdealtepe", 40.937868, 29.114146), ("Süreyya Plajı", 40.926811, 29.124202), ("Maltepe", 40.920609, 29.133580)]
+
+
+def marmaray(lat, lng):
+    if lat is None or lng is None:
+        return None
+    import math
+    best = None
+    for ad, a, b in MARMARAY:
+        x = math.radians(lng - b) * math.cos(math.radians((lat + a) / 2)); y = math.radians(lat - a)
+        m = 6371000 * math.hypot(x, y)
+        if best is None or m < best[1]:
+            best = (ad, m)
+    yurume = best[1] * 1.3
+    return {"ad": best[0], "m": int(round(yurume, -1)), "dk": max(1, int(round(yurume / 80)))}
+
+
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
 
 
@@ -128,6 +149,7 @@ def main():
             "ilk": r.get("İlk görülme tarihi", ""),
             "dogrulama": r.get("Son doğrulama tarihi") or r.get("Son görülme tarihi") or r.get("Son kontrol tarihi", ""),
             "yog": yogunluk(r.get("Yoğunluk (Google, 06-23)")),
+            "mar": marmaray(sayi(r.get("Enlem")), sayi(r.get("Boylam"))),
         })
 
     for v in out:
