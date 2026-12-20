@@ -59,6 +59,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .meta strong{color:var(--ink);font-weight:700}
 .link{border:0;background:none;color:var(--acc);font-weight:600;font-size:14px;padding:6px 0}
 
+/* sekmeler */
+.tabs{display:flex;gap:4px;margin-top:10px;background:rgba(255,255,255,.1);padding:4px;border-radius:14px}
+.tab{flex:1;height:40px;border:0;border-radius:11px;background:none;color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;opacity:.75}
+.tab[aria-selected=true]{background:#fff;color:var(--deep);opacity:1}
+.tab[aria-selected=true] .ic{color:var(--acc)}
+.dhead{max-width:1180px;margin:0 auto;padding:16px 16px 0}
+.dhead[hidden]{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sg{text-align:left;border:2px solid transparent;border-radius:18px;padding:14px;background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.sg b{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.sg span{font-size:13px;color:var(--mut);line-height:1.35}
+.sg[aria-pressed=true]{border-color:var(--acc)}
+.sg[aria-pressed=true] b .ic{color:var(--acc)}
+.dnote{font-size:12px;color:var(--mut);margin:10px 2px 0}
+.why{font-size:13px;color:var(--mut);background:var(--soft);border-radius:10px;padding:8px 10px}
+.why b{color:var(--ink);font-weight:700}
 /* kartlar */
 main{max-width:1180px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:14px}
@@ -134,6 +150,10 @@ dialog[open]{animation:up .25s ease}
     </label>
     <button id="fbtn" aria-label="Süzgeçler"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><b id="fcnt"></b></button>
   </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tAll" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tüm mekânlar</button>
+    <button class="tab" role="tab" id="tDate" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Date mekânları</button>
+  </div>
 </div></header>
 
 <div class="quick"><div class="qs" id="quick">
@@ -143,6 +163,13 @@ dialog[open]{animation:up .25s ease}
   <span class="sep"></span>
 </div></div></div>
 
+<section class="dhead" id="dhead" hidden>
+  <div class="seg">
+    <button class="sg" data-d="sik" aria-pressed="true"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8v6a4 4 0 0 1-8 0zM12 12v9M8 21h8"/></svg>Romantik ve şık</b><span id="nSik">Kokteyl, şarap, fine dining, manzara</span></button>
+    <button class="sg" data-d="salas" aria-pressed="false"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM15 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M5 8a3 3 0 0 1 5-3 3 3 0 0 1 5 3"/></svg>Salaş ve samimi</b><span id="nSalas">Meyhane, pub, bar, canlı müzik</span></button>
+  </div>
+  <p class="dnote">Seçim Google verisinden kurallarla yapıldı: puan 4,3 ve üzeri, en az 25 yorum; fiyat, tür, teras, manzara, alkol ve rezervasyon bilgisine göre ayrıldı. Yorumlar okunmadı, her kartta neden seçildiği yazıyor.</p>
+</section>
 <div class="meta"><span id="say">Yükleniyor…</span><button class="link" id="sifirla" hidden>Temizle</button></div>
 <main><div id="list"></div>
   <div id="bos" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><div>Bu süzgeçlere uyan mekân yok.</div></div>
@@ -202,7 +229,7 @@ P.down='<path d="M6 9l6 6 6-6"/>';
 P.starf='<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>';
 P.heart='<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>';
 const svg=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
-const S={q:'',bolge:new Set(),tur:new Set(),oz:new Set(),acik:false,favs:false,puan:0,sira:'puan',n:30};
+const S={date:null,q:'',bolge:new Set(),tur:new Set(),oz:new Set(),acik:false,favs:false,puan:0,sira:'puan',n:30};
 let D=[],fav=new Set(),hasPos=false;
 try{fav=new Set(JSON.parse(localStorage.getItem('mekanbul.fav')||'[]'))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('mekanbul.fav',JSON.stringify([...fav]))}catch(e){}};
@@ -236,6 +263,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.chip[data-k]');
 function filt(){
   const q=norm(S.q).trim().split(/\s+/).filter(Boolean);
   const r=D.filter(v=>{
+    if(S.date&&v.date!==S.date)return false;
     if(S.bolge.size&&!S.bolge.has(v.bolge))return false;
     if(S.tur.size&&!v.tur.some(t=>S.tur.has(t)))return false;
     for(const o of S.oz)if(!v.oz.includes(o))return false;
@@ -264,6 +292,7 @@ function card(v){
   <div class="r2">${v.puan!=null?`<span class="pill star">${svg('starf')}${num(v.puan)} <small>(${v.yorum})</small></span>`:''}${st}
    <span class="pill">${svg('pin')}${esc(v.bolge)}${v._d!=null?' · '+num(v._d.toFixed(1))+' km':''}</span>${v.fiyat?`<span class="pill">${esc(v.fiyat)}</span>`:''}</div>
   ${v.oz.length?`<div class="tags">${v.oz.map(x=>`<span class="tag">${ic(x)}${esc(x)}</span>`).join('')}</div>`:''}
+  ${S.date&&v.dateNeden&&v.dateNeden.length?`<div class="why"><b>Neden burada:</b> ${esc(v.dateNeden.join(', '))}</div>`:''}
   ${!v.gorundu?'<div class="warn">Son taramada görülmedi, kapanmış olabilir.</div>':''}
   <div class="acts"><a class="btn" href="${esc(map)}" target="_blank" rel="noopener">${svg('nav')}Haritada aç</a>${tel}${web}</div>
   <details><summary>Saatler ve adres${svg('down')}</summary><div class="det">
@@ -277,11 +306,14 @@ function draw(){
   const r=filt();
   $('list').innerHTML=r.slice(0,S.n).map(card).join('');
   const sl=(SIRA.find(x=>x[0]===S.sira)||[])[1];
-  $('say').innerHTML=`<strong>${r.length}</strong> mekân · ${esc(sl)} sırasıyla`;
+  $('say').innerHTML=`<strong>${r.length}</strong> ${S.date?(S.date==='sik'?'romantik ve şık':'salaş ve samimi')+' mekân':'mekân'} · ${esc(sl)} sırasıyla`;
   $('shOk').textContent=`${r.length} mekânı göster`;
   $('bos').hidden=r.length>0;$('daha').hidden=r.length<=S.n;
   $('sifirla').hidden=!(S.q||S.bolge.size||S.tur.size||S.oz.size||S.acik||S.favs||S.puan);
   sync();
+  $('tAll').setAttribute('aria-selected',!S.date);$('tDate').setAttribute('aria-selected',!!S.date);$('dhead').hidden=!S.date;
+  document.querySelectorAll('.sg').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===S.date));
+  const h=S.date?'#date-'+S.date:'';if(location.hash!==h)try{history.replaceState(null,'',h||location.pathname)}catch(e){}
   try{localStorage.setItem('mekanbul.f',JSON.stringify({bolge:[...S.bolge],tur:[...S.tur],oz:[...S.oz],puan:S.puan,sira:S.sira==='yakin'?'puan':S.sira}))}catch(e){}
 }
 
@@ -299,6 +331,12 @@ $('qx').addEventListener('click',()=>{S.q='';$('q').value='';$('qx').classList.r
 $('acik').addEventListener('click',()=>{S.acik=!S.acik;S.n=30;draw()});
 $('favs').addEventListener('click',()=>{S.favs=!S.favs;S.n=30;draw()});
 $('yakin').addEventListener('click',locate);
+const setDate=d=>{S.date=d;S.n=30;draw();scrollTo({top:0})};
+$('tAll').addEventListener('click',()=>setDate(null));
+$('tDate').addEventListener('click',()=>{if(!S.date)setDate('sik')});
+document.querySelectorAll('.sg').forEach(b=>b.addEventListener('click',()=>setDate(b.dataset.d)));
+const fromHash=()=>{const m=location.hash.match(/^#date-(sik|salas)$/);S.date=m?m[1]:null};
+addEventListener('hashchange',()=>{fromHash();draw()});
 $('daha').addEventListener('click',()=>{S.n+=30;draw()});
 $('sifirla').addEventListener('click',clearAll);
 $('shClr').addEventListener('click',clearAll);
@@ -327,6 +365,9 @@ fetch('mekanlar.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.st
   const g=j.guncelleme?new Date(j.guncelleme+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
   $('sub').textContent=`${D.length} mekân · ${g} güncel`;
   $('foot').textContent=`Veri: Google Haritalar, son güncelleme ${g}. Özellikler Google'da işaretliyse gösterilir; görünmemesi "yok" anlamına gelmez.`;
+  const nd=k=>D.filter(v=>v.date===k).length;
+  $('nSik').textContent=`${nd('sik')} mekân: kokteyl, şarap, fine dining, manzara`;$('nSalas').textContent=`${nd('salas')} mekân: meyhane, pub, bar, canlı müzik`;
+  fromHash();
   draw();
 }).catch(e=>{$('say').textContent='Veri yüklenemedi ('+e.message+'). Sayfayı yenileyin.'});
 

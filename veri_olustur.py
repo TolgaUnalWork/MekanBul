@@ -5,7 +5,7 @@ Kullanim:
 
 Sitenin okudugu kucuk JSON dosyasini uretir. Ana CSV'ye dokunmaz.
 """
-import argparse, csv, json, os
+import argparse, csv, json, os, re
 
 OZELLIKLER = [
     ("Kahve", "Kahve"), ("Alkol", "Alkol"), ("Yemek", "Yemek"), ("Tatlı", "Tatlı"),
@@ -16,6 +16,53 @@ OZELLIKLER = [
     ("Doğum günü kutlaması", "Doğum günü"), ("Deniz manzarası", "Deniz manzarası"),
 ]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+
+
+# --- Date mekânları: Google verisinden kural tabanlı tahmin (yorum okunmaz) ---
+HARIC = ["Fast food","Dönerci","Çiğ Köfteci","Tostçu","Büfe","Börekçi","Pideci","Köfteci","Çorbacı","Paket servis","Paket Servis",
+         "Pilav","Tavuk","Dürüm","Sakatat","Eve Yemek","Kafeterya","Maç yayını","Bilardo","Hamburger","Kebap","Gece kulübü",
+         "Yetişkinlere Yönelik","Mantıcı"]
+TATLI_TUR = {"Tatlıcı","Fırın-kafe"}
+SIK_ALT = {"Kokteyl bar":2,"Şarap evi":2,"Tapas bar":2,"Bistro":2,"Kaliteli yemek restoranı":2,"İtalyan restoranı":1,"Suşi restoranı":1,
+           "Japon restoranı":1,"Balık Restoranı":1,"Deniz mahsülleri restoranı":1,"Akdeniz mutfağı restoranı":1,"Portekiz Restoranı":1,
+           "Peru Restoranı":1,"Et Lokantası":1,"Et Yemekleri Restoranı":1,"Yemekli bar":1}
+SALAS_ALT = {"Meyhane":2,"Pub":2,"Bar":2,"İrlanda pub'ı":2,"Yemekli birahane":2,"Canlı Müzik Olan Bar":2,"Canlı müzik yapılan mekan":1,
+             "Çay bahçesi":2,"Sanat Kafe":2,"Bira Satış Noktası":1,"Nargile Salonu":1}
+
+def fiyat(s):
+    n=[int(x.replace(".","")) for x in re.findall(r"\d[\d.]*",s or "")]
+    if not n: return None,None
+    if "+" in s: return n[0], n[0]*1.5
+    return n[0], n[-1]
+
+def date_turu(v):
+    """v: veri_olustur.py'nin ürettiği mekân sözlüğü. ('sik'|'salas'|None, [nedenler])"""
+    if v["durum"]!="Faal" or not v["gorundu"]: return None,[]
+    if (v["puan"] or 0)<4.3 or v["yorum"]<25: return None,[]
+    alt=[a.strip() for a in v["alt"].split(",") if a.strip()]
+    if any(h.lower() in v["alt"].lower() for h in HARIC): return None,[]
+    if set(v["tur"])<=TATLI_TUR: return None,[]
+    ad=v["ad"].lower()
+    if any(k in ad for k in ["ocakbaşı","ocakbasi","kebap","kebab","döner","lahmacun","pide","köfte","tavacı","kahvaltı","börek","burger"]): return None,[]
+    oz=set(v["oz"]); lo,hi=fiyat(v["fiyat"])
+    s,sn,t,tn=0,[],0,[]
+    for a in alt:
+        if a in SIK_ALT: s+=SIK_ALT[a]; sn.append(a)
+        if a in SALAS_ALT: t+=SALAS_ALT[a]; tn.append(a)
+    if lo is not None:
+        if lo>=1000: s+=2; sn.append("kişi başı "+v["fiyat"])
+        elif lo>=600 or hi>=1400: s+=1; sn.append("kişi başı "+v["fiyat"])
+        if hi<=800: t+=1; tn.append("uygun fiyat ("+v["fiyat"]+")")
+    if "Deniz manzarası" in oz: s+=1; sn.append("deniz manzarası")
+    if "Teras" in oz: s+=1; t+=1; sn.append("teras"); tn.append("teras")
+    if "Rezervasyon" in oz: s+=1; sn.append("rezervasyon alıyor")
+    if "Alkol" in oz: s+=1; t+=1; sn.append("alkol var"); tn.append("alkol var")
+    if "Canlı müzik" in oz: t+=1; tn.append("canlı müzik")
+    if oz & {"Açık alan","Bahçe"}: t+=1; tn.append("açık alan")
+    salas_turu = any(a in SALAS_ALT for a in alt)
+    if s>=4 and s>=t: return "sik",sn
+    if t>=4 and salas_turu: return "salas",tn
+    return None,[]
 
 
 def sayi(s):
@@ -68,11 +115,14 @@ def main():
             "gorundu": r.get("Son taramada görüldü", "") != "Hayır",
         })
 
+    for v in out:
+        v["date"], v["dateNeden"] = date_turu(v)
+
     tmp = a.cikti + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump({"guncelleme": son, "mekanlar": out}, fh, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, a.cikti)
-    print(f"{len(out)} mekân yazıldı -> {a.cikti} (son kontrol {son})")
+    print(f"{sum(1 for v in out if v['date']=='sik')} şık, {sum(1 for v in out if v['date']=='salas')} salaş date mekânı; {len(out)} mekân yazıldı -> {a.cikti} (son kontrol {son})")
 
 
 if __name__ == "__main__":
