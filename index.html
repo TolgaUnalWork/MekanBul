@@ -626,7 +626,11 @@ $('paylas').addEventListener('click',()=>share(listURL(),'MekanBul listesi'));
 addEventListener('claude:export',e=>e.detail.setRows('#list',filt().map(v=>({Mekân:v.ad,Bölge:v.bolge,Tür:v.tur.join(', '),Puan:v.puan??'',Yorum:v.yorum,Özellikler:v.oz.join(', '),Adres:v.adres,Telefon:v.tel}))));
 
 // ---- yükleme ----
-fetch('mekanlar.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+// Aylık veri 'veri' dalından gelir (raw.githubusercontent.com); yoksa sitedeki kopya. Hangisi yeniyse o kullanılır.
+const getJ=(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{cache:'no-cache',signal:c.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json()})};
+Promise.allSettled([getJ('https://raw.githubusercontent.com/TolgaUnalWork/MekanBul/veri/mekanlar.json',8000),getJ('mekanlar.json',15000)]).then(rs=>{
+  const ok=rs.filter(r=>r.status==='fulfilled'&&r.value&&Array.isArray(r.value.mekanlar)).map(r=>r.value);
+  if(!ok.length)throw new Error('veri yok');return ok.sort((a,b)=>String(b.guncelleme||'').localeCompare(String(a.guncelleme||'')))[0]}).then(j=>{
   D=j.mekanlar.filter(v=>v.durum!=='Kalıcı kapalı');byId=new Map(D.map(v=>[v.id,v]));
   D.forEach(v=>v._s=norm([v.ad,v.adres,v.mahalle,v.alt,v.tur.join(' '),v.bolge].join(' ')));
   const cnt=f=>{const m=new Map();D.forEach(v=>[].concat(f(v)).forEach(x=>m.set(x,(m.get(x)||0)+1)));return[...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
